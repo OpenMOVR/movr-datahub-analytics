@@ -17,13 +17,21 @@ movr summary --metric enrollment
 movr summary --metric recruitment
 movr summary --metric encounters
 movr summary --metric rates
+movr summary --metric visits
 
 # Show for different registry
 movr summary --registry usndr
 movr summary --registry all
 
+# Filter by disease
+movr summary --disease DMD
+movr summary --disease SMA
+movr summary --disease ALS
+
 # Combine options
 movr summary --registry datahub --metric enrollment
+movr summary --disease DMD --metric visits --registry datahub
+movr summary --disease SMA --registry all
 ```
 
 ---
@@ -38,14 +46,28 @@ movr summary --registry datahub --metric enrollment
 | `--registry usndr` | USNDR only |
 | `--registry all` | All registries combined |
 
+### Disease Filtering
+
+| Flag | Description |
+|------|-------------|
+| `--disease DMD` | Filter to Duchenne Muscular Dystrophy only |
+| `--disease SMA` | Filter to Spinal Muscular Atrophy only |
+| `--disease ALS` | Filter to Amyotrophic Lateral Sclerosis only |
+| `--disease LGMD` | Filter to Limb-Girdle Muscular Dystrophy only |
+| `--disease BMD` | Filter to Becker Muscular Dystrophy only |
+| `--disease FSHD` | Filter to Facioscapulohumeral Muscular Dystrophy only |
+| `--disease Pompe` | Filter to Pompe Disease only |
+| (none) | All diseases (default) |
+
 ### Metric Selection
 
 | Flag | Metrics Shown |
 |------|---------------|
 | `--metric enrollment` | Participants enrolled by disease |
 | `--metric recruitment` | Annual recruitment by disease |
-| `--metric encounters` | Total encounters, by year, by disease/year |
+| `--metric encounters` | **ALL** encounters (enrolled + non-enrolled, includes first encounters) |
 | `--metric rates` | Avg encounters per participant by disease (overall and per year) |
+| `--metric visits` | **Subsequent visits only** for enrolled patients (excludes initial enrollment encounter) |
 | `--metric all` | All metrics (default) |
 
 ---
@@ -139,6 +161,73 @@ Average Encounters per Participant by Disease and Year:
 └─────────────┴──────┴──────┴──────┘
 ```
 
+### 5. Subsequent Visits (Enrolled Patients)
+
+**Operational Data Entry Tracking**
+
+Shows **subsequent visit counts** for enrolled patients (those with all required forms: demographics, diagnosis, and encounter). This tracks follow-up data entry activity by hospital teams, **excluding the initial enrollment encounter**.
+
+**Key Differences Between Metrics:**
+- **Encounters** (`--metric encounters`): ALL encounter forms in the system (enrolled + non-enrolled patients, includes first encounters)
+- **Visits** (`--metric visits`): ONLY subsequent encounters for enrolled patients (excludes first encounter at enrollment)
+
+**What counts as a subsequent visit:**
+- Initial enrollment encounter: Does NOT count (enrollment is tracked separately)
+- Each follow-up encounter form: +1 visit
+- Only counts if patient has demographics_maindata, diagnosis_maindata, AND encounter_maindata (enrolled)
+- First encounter per patient (chronologically) is automatically excluded
+
+**Use Case:**
+Track ongoing data collection efforts. The initial enrollment is already tracked in enrollment metrics, so this focuses on subsequent data entry success after enrollment.
+
+**Example Output:**
+```
+Subsequent Visits (Enrolled Patients)
+Subsequent encounter forms after initial enrollment (excludes first encounter)
+
+Total Enrolled Patients: 2,691
+Total Subsequent Visits: 9,654
+Average Subsequent Visits per Enrolled Patient: 3.59
+
+Subsequent Visits by Year:
+┌──────┬───────────────────┐
+│ Year │ Subsequent Visits │
+├──────┼───────────────────┤
+│ 2022 │             2,800 │
+│ 2023 │             3,400 │
+│ 2024 │             3,454 │
+└──────┴───────────────────┘
+
+Subsequent Visits by Disease:
+┌─────────────┬───────────────────┐
+│ Disease     │ Subsequent Visits │
+├─────────────┼───────────────────┤
+│ DMD         │             4,347 │
+│ SMA         │             1,615 │
+│ LGMD        │             2,758 │
+└─────────────┴───────────────────┘
+
+Subsequent Visits by Registry:
+┌─────────────┬───────────────────┐
+│ Registry    │ Subsequent Visits │
+├─────────────┼───────────────────┤
+│ DataHub     │             6,809 │
+│ USNDR       │             2,845 │
+└─────────────┴───────────────────┘
+
+Subsequent Visits by Disease and Year:
+┌─────────────┬──────┬──────┬──────┐
+│ Disease     │ 2022 │ 2023 │ 2024 │
+├─────────────┼──────┼──────┼──────┤
+│ DMD         │ 1,400│ 1,600│ 1,347│
+│ SMA         │   650│   520│   445│
+│ LGMD        │   750│ 1,280│ 1,662│
+└─────────────┴──────┴──────┴──────┘
+```
+
+**Use Case:**
+Track ongoing follow-up data collection. Shows operational success in capturing subsequent visits after initial enrollment, which is critical for longitudinal data quality.
+
 ---
 
 ## Architecture
@@ -147,8 +236,9 @@ Average Encounters per Participant by Disease and Year:
 
 1. **CLI-based**: Quick terminal access without opening Python/Jupyter
 2. **Static metrics**: Common statistics that are frequently needed
-3. **Registry filtering**: Support for multi-registry environments
-4. **Flexible output**: Choose all metrics or specific ones
+3. **Registry filtering**: Support for multi-registry environments (MOVR DataHub, USNDR, or all)
+4. **Disease filtering**: Filter reports to specific diseases (DMD, SMA, ALS, LGMD, BMD, FSHD, Pompe)
+5. **Flexible output**: Choose all metrics or specific ones
 
 ### Data Requirements
 
@@ -180,13 +270,18 @@ The command automatically tries alternative column names:
 
 **Key Methods:**
 - `load_data()`: Load demographics and encounter tables
-- `filter_by_registry()`: Apply registry filter
+- `filter_by_registry()`: Apply registry filter (DataHub/USNDR/all)
+- `filter_by_disease()`: Apply disease filter (DMD/SMA/ALS/etc.)
 - `get_enrollment_by_disease()`: Count unique participants per disease
 - `get_annual_recruitment()`: Count new enrollments per year per disease
 - `get_encounter_summary()`: Count total encounters overall and by year
 - `get_encounters_by_disease_year()`: Count encounters by disease and year
 - `get_avg_encounters_per_participant_disease()`: Calculate average encounters per participant by disease
 - `get_avg_encounters_per_participant_disease_year()`: Calculate average by disease and year
+- `get_enrolled_patients()`: Get list of patients with all required forms (enrolled patients)
+- `get_enrolled_encounters_summary()`: Count encounters for enrolled patients only with multiple breakdowns
+
+**Note:** All methods respect both registry and disease filters when specified.
 
 ### Error Handling
 
@@ -238,6 +333,29 @@ movr summary --registry usndr > usndr_summary.txt
 ```
 
 Generate separate summaries for comparison.
+
+### 6. Track Operational Data Entry
+
+```bash
+movr summary --metric visits
+```
+
+Track how many encounter forms have been successfully entered for enrolled patients. Perfect for reporting to operations teams about data collection progress.
+
+### 7. Disease-Specific Reports
+
+```bash
+# DMD enrollment and visits only
+movr summary --disease DMD --metric visits
+
+# SMA annual recruitment trends
+movr summary --disease SMA --metric recruitment
+
+# ALS encounter patterns
+movr summary --disease ALS --metric encounters
+```
+
+Filter all metrics to a specific disease for disease-specific reporting and analysis.
 
 ---
 

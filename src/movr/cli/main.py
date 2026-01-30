@@ -111,12 +111,13 @@ def status():
 @cli.command()
 @click.option('--registry', type=click.Choice(['datahub', 'usndr', 'all']), default='datahub',
               help='Which registry to summarize')
-@click.option('--metric', type=click.Choice(['enrollment', 'recruitment', 'encounters', 'rates', 'all']),
+@click.option('--metric', type=click.Choice(['enrollment', 'recruitment', 'encounters', 'rates', 'visits', 'all']),
               default='all', help='Which metrics to display')
-def summary(registry, metric):
-    """Display summary statistics (enrollment, encounters, rates)."""
+@click.option('--disease', help='Filter by disease (e.g., DMD, SMA, ALS, LGMD, BMD, FSHD, Pompe)')
+def summary(registry, metric, disease):
+    """Display summary statistics (enrollment, encounters, rates, visits)."""
     from movr.cli.commands.summary import run_summary
-    run_summary(registry=registry, metric=metric)
+    run_summary(registry=registry, metric=metric, disease=disease)
 
 
 @cli.command('import-dictionary')

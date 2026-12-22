@@ -47,9 +47,10 @@ dist/
 htmlcov/
 .tox/
 
-# Notebooks
+# Notebooks. Only cleared notebooks in notebooks/ are committed (tests check)
 .ipynb_checkpoints/
 *.ipynb
+!notebooks/10_release_first_analysis.ipynb
 
 # Logs
 *.log

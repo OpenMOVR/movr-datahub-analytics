@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "movr-datahub-analytics"
-version = "0.1.0"
+version = "0.2.0"
 description = "Clinical data analytics framework for MOVR registry data"
 authors = [
     {name = "Andre Daniel Paredes", email = "adparedes@proton.me"}
@@ -55,6 +55,7 @@ notebooks = [
     "jupyter>=1.0.0",
     "ipywidgets>=8.0.0",
     "notebook>=7.0.0",
+    "jupytext>=1.16.0",
 ]
 
 all = ["movr-datahub-analytics[dev,viz,notebooks]"]

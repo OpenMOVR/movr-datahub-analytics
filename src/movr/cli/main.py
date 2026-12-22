@@ -171,5 +171,35 @@ def show_dictionary_field(field_name):
     run_show_field(field_name)
 
 
+@cli.group()
+def release():
+    """Work with a MOVR Data Hub release package (the folder MDA delivers)."""
+    pass
+
+
+@release.command('check')
+@click.argument('package', type=click.Path(exists=True))
+def release_check(package):
+    """Check a release package arrived intact and loads to the published counts."""
+    from movr.release import open_release
+    rel = open_release(package)
+    report = rel.check()
+    click.echo(repr(rel))
+    click.echo(f"{int(report['passed'].sum())} of {len(report)} checks passed")
+    failed = report[~report['passed']]
+    if not failed.empty:
+        click.echo(failed.to_string(index=False))
+        sys.exit(1)
+    click.echo(rel.summary().to_string())
+
+
+@release.command('demo')
+@click.argument('out_dir', type=click.Path(), default='data/demo_release')
+def release_demo(out_dir):
+    """Write a small made-up package with the same layout as a real one."""
+    from movr.release import make_demo_release
+    click.echo(f"Made-up demo package written to {make_demo_release(out_dir)}")
+
+
 if __name__ == "__main__":
     cli()

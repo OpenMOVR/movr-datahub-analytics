@@ -45,6 +45,22 @@ movr validate
 ```
 
 See **[QUICK_START.md](QUICK_START.md)** for complete installation and platform-specific instructions.
+
+## Working with a release package
+
+MDA shares MOVR Data Hub data as numbered releases. The current one is MOVR Data Hub with USNDR Linked, Release 1.0, with data to April 1, 2025. Researchers request it through the [MOVR data request form](https://mdausa.tfaforms.net/389761), and MDA delivers a package folder with CSV tables, companion tables, a data dictionary and a manifest. `movr.release` reads that folder directly, with no conversion step, and applies the Data Guide's counting rules.
+
+```python
+from movr.release import open_release
+
+rel = open_release("data/release/<your package folder>")
+rel.check()            # files match their checksums, counts match the release
+rel.summary()          # participants and visits by disease
+enc = rel.with_visits("encounter_maindata", columns=["wgt", "wgt.U"])
+```
+
+No data yet? `movr release demo` writes a made-up package with the same layout. Start with **[notebooks/10_release_first_analysis.ipynb](notebooks/10_release_first_analysis.ipynb)** and **[docs/RELEASE_PACKAGES.md](docs/RELEASE_PACKAGES.md)**.
+
 ---
 ## Table of Contents
 
@@ -69,6 +85,10 @@ See **[QUICK_START.md](QUICK_START.md)** for complete installation and platform-
 ## CLI Usage
 
 ```bash
+# Check a release package MDA sent you, or write a made-up one
+movr release check data/release/<your package folder>
+movr release demo data/demo_release
+
 # Interactive setup wizard (first time)
 movr setup
 
@@ -308,7 +328,9 @@ clean_tables = remove_phi_columns(tables, export_mode=True)
 ### Getting Started
 - **[Development Environment Guide](docs/DEVELOPMENT_ENVIRONMENT.md)** - Understanding editable mode, venv vs conda, project structure
 - **[Quick Start Guide](QUICK_START.md)** - Installation, setup, and usage examples
+- **[Release Packages](docs/RELEASE_PACKAGES.md)** - Read a MOVR Data Hub release package, start here if MDA sent you data
 - **[Example Notebooks](notebooks/)** - Jupyter notebook examples
+  - `10_release_first_analysis.ipynb` - your first analysis of a release package, runs on made-up demo data if you have none
   - `03_exploratory_interpreter_example.ipynb` — programmatic demo of `scripts/exploratory_interpreter.py` showing how to load the helper module, create in-memory cohorts, and run `DescriptiveAnalyzer` comparisons
   - `04_exploratory_interpreter_example.ipynb` — minimal parquet-loader + interpreter example demonstrating batch cohort creation and abbreviation configs
   - See `scripts/README.md` for small helpers and CLI usage (quick, in-memory cohort creation)
@@ -371,6 +393,7 @@ pre-commit run --all-files
 - ✅ CLI implementation (setup, convert, validate, summary, dictionary)
 - ✅ Data dictionary import and search
 - ✅ Summary statistics CLI
+- ✅ Release package reader (`movr.release`), demo package and example notebook
 - ⏳ Test coverage >80%
 
 ### Phase 2: Advanced Features (Q1 2026)

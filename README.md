@@ -341,8 +341,6 @@ clean_tables = remove_phi_columns(tables, export_mode=True)
 - **[Release Packages](docs/RELEASE_PACKAGES.md)** - Read a MOVR Data Hub release package, start here if MDA sent you data
 - **[Example Notebooks](notebooks/)** - Jupyter notebook examples
   - `10_release_first_analysis.ipynb` - your first analysis of a release package, runs on made-up demo data if you have none
-  - `03_exploratory_interpreter_example.ipynb` — programmatic demo of `scripts/exploratory_interpreter.py` showing how to load the helper module, create in-memory cohorts, and run `DescriptiveAnalyzer` comparisons
-  - `04_exploratory_interpreter_example.ipynb` — minimal parquet-loader + interpreter example demonstrating batch cohort creation and abbreviation configs
   - See `scripts/README.md` for small helpers and CLI usage (quick, in-memory cohort creation)
 
 ### Project Planning & Tracking

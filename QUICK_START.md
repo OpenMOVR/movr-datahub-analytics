@@ -10,13 +10,13 @@ Getting started guide with platform-specific installation and usage examples.
 |----------|--------|-------|
 | Linux | Fully Supported | Native support |
 | Windows WSL | Fully Supported | WSL 2 with Ubuntu recommended |
-| macOS | Compatible | Requires Python 3.9+ via Homebrew |
+| macOS | Compatible | Requires Python 3.10+ via Homebrew |
 
 ---
 
 ## Prerequisites
 
-- Python 3.9 or higher
+- Python 3.10 or higher
 - pip (Python package manager)
 - git
 

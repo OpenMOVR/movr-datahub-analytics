@@ -6,6 +6,7 @@ Versions of MOVR DataHub Analytics. Each one says what changed.
 
 - The README leads with release packages, the data researchers receive from MDA. The raw-export tools are marked for MDA staff.
 - The example notebook shows the issues MDA flagged, and leaves the choice of what to filter to the researcher.
+- Python 3.10 or newer. Python 3.9 reached end of life and GitHub no longer provides it.
 - CI passes. The code is formatted with black, lint is fixed, and a test for a script that was never committed is removed.
 - `CITATION.cff`, this changelog, and a workflow that publishes to PyPI from a version tag.
 - The MDA MOVR team (mdamovr@mdausa.org) is listed as maintainer.

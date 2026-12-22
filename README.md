@@ -11,44 +11,51 @@
 ---
 
 ## Overview
-MOVR DataHub Analytics is an open-source Python package for analyzing clinical registry data from the [MOVR (neuroMuscular ObserVational Research) Data Hub](https://openmovr.github.io/). Designed as a PyPI-installable library, it provides researchers and data scientists with standardized tools for processing, analyzing, and visualizing neuromuscular disease registry data.
 
-*Future State: This package transforms raw Excel registry exports into analysis-ready datasets through automated data wrangling, quality validation, and cohort management. Whether you're conducting descriptive studies, building patient cohorts, or exploring data dictionaries, MOVR DataHub Analytics streamlines the analytical workflow while maintaining data integrity and audit trails.*
+MOVR DataHub Analytics is an open-source Python package for analyzing data from the [MOVR Data Hub](https://openmovr.github.io/), MDA's registry of people living with neuromuscular disease.
 
-**Key Features:**
-- **Excel → Parquet conversion** with audit trails
-- **Automated data wrangling** with YAML-configurable rules
-- **Cohort management** with flexible filtering
-- **Built-in analytics** for descriptive statistics and reporting
-- **Data dictionary explorer** for field search and metadata
-- **Plugin architecture** for custom transformations
-- **Comprehensive documentation** with example notebooks
+MDA shares the data as numbered releases. The current one is **MOVR Data Hub with USNDR Linked, Release 1.0**, with data to April 1, 2025. A researcher receives a release package processed by MDA. It holds the clinical tables, companion tables that say who to count and which visits to use, a data dictionary and a manifest. MDA lists the issues it found and the participants and records they affect. Which ones to filter, and how to build a cohort, is the researcher's call.
+
+This package reads a release package directly and applies the counting rules in its Data Guide, so every analysis starts from the same participants and visits.
+
+- **Release packages.** Check a package arrived intact, count participants, keep the visits to use, join any table, measure time from baseline (`movr.release`)
+- **Made-up demo data.** A package with the same layout and invented values, so you can learn and test without data
+- **Example notebook.** Your first analysis, from check to citation
+- **Data dictionary search** across every table in your package
+- **For MDA staff.** Tools that convert the raw registry exports MDA holds into Parquet, with wrangling rules and cohort tools. Researchers outside MDA never receive these exports and don't need them
 
 ---
 
 ## Quick Start
 
-> **Note:** This package is **not yet on PyPI**. You install it locally in editable mode.
-> See **[Development Environment Guide](docs/DEVELOPMENT_ENVIRONMENT.md)** for why and how this works.
+### If MDA sent you a release package
 
 ```bash
-# Clone and install
 git clone https://github.com/OpenMOVR/movr-datahub-analytics.git
 cd movr-datahub-analytics
 python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev,viz,notebooks]"
+pip install -e ".[viz,notebooks]"
 
-# Setup and convert data
+movr release check data/release/<your package folder>
+jupyter lab notebooks/10_release_first_analysis.ipynb
+```
+
+No data yet? Run `movr release demo data/demo_release`, or open the notebook with no package set and it uses made-up data.
+
+The package is not on PyPI yet. Once it is, `pip install movr-datahub-analytics` will replace the clone.
+
+### If you are MDA staff working from the raw exports
+
+```bash
+pip install -e ".[dev,viz,notebooks]"
 movr setup
 movr convert
 movr validate
 ```
 
-See **[QUICK_START.md](QUICK_START.md)** for complete installation and platform-specific instructions.
+See **[QUICK_START.md](QUICK_START.md)** for platform-specific instructions.
 
 ## Working with a release package
-
-MDA shares MOVR Data Hub data as numbered releases. The current one is MOVR Data Hub with USNDR Linked, Release 1.0, with data to April 1, 2025. Researchers request it through the [MOVR data request form](https://mdausa.tfaforms.net/389761), and MDA delivers a package folder with CSV tables, companion tables, a data dictionary and a manifest. `movr.release` reads that folder directly, with no conversion step, and applies the Data Guide's counting rules.
 
 ```python
 from movr.release import open_release
@@ -59,12 +66,13 @@ rel.summary()          # participants and visits by disease
 enc = rel.with_visits("encounter_maindata", columns=["wgt", "wgt.U"])
 ```
 
-No data yet? `movr release demo` writes a made-up package with the same layout. Start with **[notebooks/10_release_first_analysis.ipynb](notebooks/10_release_first_analysis.ipynb)** and **[docs/RELEASE_PACKAGES.md](docs/RELEASE_PACKAGES.md)**.
+Start with **[notebooks/10_release_first_analysis.ipynb](notebooks/10_release_first_analysis.ipynb)** and **[docs/RELEASE_PACKAGES.md](docs/RELEASE_PACKAGES.md)**.
 
 ---
 ## Table of Contents
 
 - [Overview](#overview)
+- [Working with a release package](#working-with-a-release-package)
 - [Quick Start](#quick-start)
 - [CLI Usage](#cli-usage)
 - [Project Structure](#project-structure)
@@ -117,7 +125,7 @@ movr dictionary search "vital" --form "Encounter"
 movr dictionary list-fields
 movr dictionary show-field FACPATID
 
-# Future commands (coming in Phase 2):
+# Planned commands:
 # movr cohorts create --name dmd_pediatric --filter "DISEASE=DMD,AGE=0-18"
 # movr analyze --cohort dmd_pediatric --type descriptive --output output/report.xlsx
 ```
@@ -158,15 +166,17 @@ movr-datahub-analytics/
 | scripts/   | Standalone scripts that use the library  | No (and shouldn't be) |
 | notebooks/ | Exploratory/example notebooks            | No (and shouldn't be) |
 
-#### Note: For contributors buliding new utils/features:
+#### Note: For contributors building new utils/features:
 1. Create code in ```src/movr/``` (e.g., ```src/movr/utils/new_helper.py```)
 2. Export it in appropriate ```__init__.py```
 3. Test it in ``notebooks/`` or ``scripts/``
 
 
-## Core Concepts
+## Core Concepts (MDA staff, raw exports)
 
-- [Core Concepts](#core-concepts)
+This section is for MDA staff who hold the raw registry exports. If you received a release package, use `movr.release` above instead.
+
+- [Core Concepts](#core-concepts-mda-staff-raw-exports)
   - [1 Excel → Parquet Pipeline](#1-excel--parquet-pipeline)
   - [2 Data Wrangling](#2-data-wrangling)
   - [3 Cohort Building](#3-cohort-building)
@@ -349,7 +359,7 @@ clean_tables = remove_phi_columns(tables, export_mode=True)
   - [Proposal 001: Cohort Builder Architecture](proposals/001-cohort-builder-architecture.md) - Configuration-driven cohort building system
 
 ### API Documentation
-- **[API Reference](docs/api-reference/)** - Full API documentation (coming in Phase 2)
+- **[API Reference](docs/api-reference/)** - Full API documentation (planned)
 
 ---
 
@@ -384,39 +394,17 @@ pre-commit run --all-files
 
 ## Roadmap
 
-### Phase 1: Core Library (Current)
-- ✅ Package structure
-- ✅ Excel → Parquet conversion (all sheets, repeat groups, --clean flag)
-- ✅ Basic data wrangling
-- ✅ Cohort management
-- ✅ Descriptive analytics
-- ✅ CLI implementation (setup, convert, validate, summary, dictionary)
-- ✅ Data dictionary import and search
-- ✅ Summary statistics CLI
-- ✅ Release package reader (`movr.release`), demo package and example notebook
-- ⏳ Test coverage >80%
+### Done
+- Release package reader (`movr.release`), made-up demo package and first-analysis notebook (0.2)
+- Excel to Parquet conversion, wrangling rules, cohort tools and dictionary search for MDA staff (0.1)
 
-### Phase 2: Advanced Features (Q1 2026)
-- Configuration-driven cohort builder (see [Proposal 001](proposals/001-cohort-builder-architecture.md))
-  - Temporal resolution strategies (first/last encounter, field-specific)
-  - Disease-specific rules (DMD, ALS, SMA)
-  - eCRF-specific rules (pulmonary function, cardiac assessment)
-  - Derived age field calculations
-- Plugin system
-- Workflow orchestration (DAG)
-- Advanced cohort filters (boolean logic, cohort algebra)
-- Advanced dictionary features (field usage tracking, value distributions)
-- Report generation (PDF/HTML)
+### Next
+- First release on PyPI
+- Version 1.0 of the package, with a paper for the Journal of Open Source Software. This is the priority project in OpenMOVR's Google Summer of Code 2027 application
+- More tutorials on made-up data
+- Cohort building on release packages (see [Proposal 001](proposals/001-cohort-builder-architecture.md))
 
-### Phase 3: Visualization (Q2 2026)
-- Matplotlib/Seaborn integration
-- Plotly dashboards
-- Publication-ready figures
-
-### Phase 4: Web Interface (Q3 2026)
-- FastAPI backend
-- React frontend
-- Visual cohort builder
+See the [OpenMOVR GSoC page](https://openmovr.github.io/gsoc.html) for the project ideas.
 
 ---
 
@@ -456,13 +444,14 @@ This project is an independent effort to advance neuromuscular disease research 
 
 ## Citation
 
-If you use MOVR DataHub Analytics in your research, please cite:
+If you use MOVR DataHub Analytics in your research, cite the software and the data release you used. `CITATION.cff` has the software citation, and `rel.citation` gives the data citation.
 
 ```bibtex
 @software{movr_datahub_analytics,
   title = {MOVR DataHub Analytics: Clinical Data Analytics Framework for Neuromuscular Disease Registries},
   author = {Paredes, Andre Daniel},
-  year = {2025},
+  year = {2026},
+  version = {0.3.0},
   url = {https://github.com/openmovr/movr-datahub-analytics},
   note = {Open-source initiative for MOVR registry data analysis}
 }
@@ -472,6 +461,7 @@ If you use MOVR DataHub Analytics in your research, please cite:
 
 ## Support
 
+- **Questions about MOVR data or access:** mdamovr@mdausa.org
 - **Issues:** [GitHub Issues](https://github.com/openmovr/movr-datahub-analytics/issues)
 - **Discussions:** [GitHub Discussions](https://github.com/openmovr/movr-datahub-analytics/discussions)
 - **Documentation:** See the [Documentation](#documentation) section above

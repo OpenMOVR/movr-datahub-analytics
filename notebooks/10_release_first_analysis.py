@@ -88,6 +88,20 @@ print(f"{len(participants):,} participants")
 rel.summary()
 
 # %% [markdown]
+# ### Issues MDA flagged
+#
+# MDA keeps every value as recorded. Where it found a problem, it flags the participant
+# in `Data_Quality` and lists codes in `Issues`. The Issue definitions table says what each
+# code means and what MDA did. Whether to leave anyone out, and how to build your cohort,
+# is your call. Report what you chose.
+
+# %%
+participants["Data_Quality"].value_counts()
+
+# %%
+rel.read("companion_issue_definitions")
+
+# %% [markdown]
 # ### Choosing your participants
 #
 # The Data Guide gives three ways to use a release. Pass the name as `group` to any

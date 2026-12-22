@@ -4,7 +4,7 @@ MOVR DataHub Analytics
 Clinical data analytics framework for neuromuscular disease registries.
 """
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 # High-level API exports
 from movr.data import load_data

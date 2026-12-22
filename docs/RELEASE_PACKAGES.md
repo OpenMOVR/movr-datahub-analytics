@@ -51,6 +51,10 @@ timeline = rel.timeline(enc)     # 4 and 5. grouped by MDA_Person_ID, years from
 
 From the command line, `movr release check <package folder>` runs the same check and prints participants and visits by disease.
 
+## Issues MDA flagged
+
+MDA keeps every value as recorded. It lists the issues it found, in `Data_Quality` and `Issues` on the companion tables, with the participants and records each one affects, and the Issue definitions table explains each code. Filtering and cohort building are up to you. Say in your methods what you left out and why.
+
 ## Choosing your participants
 
 Every method takes `group`.

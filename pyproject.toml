@@ -4,10 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "movr-datahub-analytics"
-version = "0.2.0"
-description = "Clinical data analytics framework for MOVR registry data"
+version = "0.3.0"
+description = "Read and analyze MOVR Data Hub release packages from the Muscular Dystrophy Association"
 authors = [
     {name = "Andre Daniel Paredes", email = "adparedes@proton.me"}
+]
+maintainers = [
+    {name = "MDA MOVR team", email = "mdamovr@mdausa.org"}
 ]
 readme = "README.md"
 requires-python = ">=3.9"
@@ -65,13 +68,14 @@ Homepage = "https://github.com/openmovr/movr-datahub-analytics"
 Documentation = "https://github.com/openmovr/movr-datahub-analytics#documentation"
 Repository = "https://github.com/openmovr/movr-datahub-analytics"
 Issues = "https://github.com/openmovr/movr-datahub-analytics/issues"
+Changelog = "https://github.com/openmovr/movr-datahub-analytics/blob/main/CHANGELOG.md"
 
 [project.scripts]
 movr = "movr.cli.main:cli"
 
-[tool.setuptools]
-packages = ["movr"]
-package-dir = {"" = "src"}
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["movr*"]
 
 [tool.setuptools.package-data]
 movr = ["py.typed"]

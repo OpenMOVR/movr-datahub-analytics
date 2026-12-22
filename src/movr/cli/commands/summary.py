@@ -1,10 +1,7 @@
 """Summary statistics command."""
 
-import click
-from pathlib import Path
 from rich.console import Console
 from rich.table import Table
-from rich.panel import Panel
 import pandas as pd
 from loguru import logger
 from datetime import datetime
@@ -12,7 +9,6 @@ from typing import Optional, Dict, List
 import warnings
 
 from movr.data import load_data
-from movr.config import get_config
 from movr.cohorts.validation import EnrollmentValidator
 
 console = Console()
@@ -69,12 +65,18 @@ class SummaryReporter:
         if self.registry == "datahub":
             # For usndr field: assume empty/null/0 = DataHub, 1/Yes = USNDR
             if registry_col == "usndr":
-                return df[(df[registry_col].isna()) | (df[registry_col] == 0) | (df[registry_col] == "")]
+                return df[
+                    (df[registry_col].isna()) | (df[registry_col] == 0) | (df[registry_col] == "")
+                ]
             else:
-                return df[df[registry_col].astype(str).str.upper().str.contains("MOVR|DATAHUB", na=False)]
+                return df[
+                    df[registry_col].astype(str).str.upper().str.contains("MOVR|DATAHUB", na=False)
+                ]
         elif self.registry == "usndr":
             if registry_col == "usndr":
-                return df[(df[registry_col].notna()) & (df[registry_col] != 0) & (df[registry_col] != "")]
+                return df[
+                    (df[registry_col].notna()) & (df[registry_col] != 0) & (df[registry_col] != "")
+                ]
             else:
                 return df[df[registry_col].astype(str).str.upper().str.contains("USNDR", na=False)]
         else:  # all
@@ -131,7 +133,13 @@ class SummaryReporter:
 
         # Check for enrollment date column (actual field name first)
         date_col = None
-        for col in ["enroldt", "ENROLLMENT_DATE", "ENROLL_DATE", "CONSENT_DATE", "FIRST_VISIT_DATE"]:
+        for col in [
+            "enroldt",
+            "ENROLLMENT_DATE",
+            "ENROLL_DATE",
+            "CONSENT_DATE",
+            "FIRST_VISIT_DATE",
+        ]:
             if col in df.columns:
                 date_col = col
                 break
@@ -147,7 +155,9 @@ class SummaryReporter:
         df["ENROLLMENT_YEAR"] = df["ENROLLMENT_DATE"].dt.year
 
         # Count enrollments by year and disease
-        recruitment = df.groupby(["ENROLLMENT_YEAR", disease_col])["FACPATID"].nunique().reset_index()
+        recruitment = (
+            df.groupby(["ENROLLMENT_YEAR", disease_col])["FACPATID"].nunique().reset_index()
+        )
         recruitment.columns = ["Year", "Disease", "Participants"]
 
         return recruitment
@@ -183,10 +193,7 @@ class SummaryReporter:
         total_encounters = len(df)
         encounters_by_year = df.groupby("ENCOUNTER_YEAR").size().to_dict()
 
-        return {
-            "total": total_encounters,
-            "by_year": encounters_by_year
-        }
+        return {"total": total_encounters, "by_year": encounters_by_year}
 
     def get_encounters_by_disease_year(self) -> pd.DataFrame:
         """Get encounter counts by disease and year."""
@@ -211,9 +218,7 @@ class SummaryReporter:
             encounter_df = encounter_df.drop(columns=[disease_col])
 
         merged = encounter_df.merge(
-            demographics_df[["FACPATID", disease_col]],
-            on="FACPATID",
-            how="left"
+            demographics_df[["FACPATID", disease_col]], on="FACPATID", how="left"
         )
 
         # Check for encounter date column
@@ -260,9 +265,7 @@ class SummaryReporter:
             encounter_df = encounter_df.drop(columns=[disease_col])
 
         merged = encounter_df.merge(
-            demographics_df[["FACPATID", disease_col]],
-            on="FACPATID",
-            how="left"
+            demographics_df[["FACPATID", disease_col]], on="FACPATID", how="left"
         )
 
         # Count encounters per participant
@@ -270,9 +273,13 @@ class SummaryReporter:
         encounters_per_patient.columns = ["FACPATID", "Disease", "Encounters"]
 
         # Average by disease
-        avg_by_disease = encounters_per_patient.groupby("Disease")["Encounters"].mean().reset_index()
+        avg_by_disease = (
+            encounters_per_patient.groupby("Disease")["Encounters"].mean().reset_index()
+        )
         avg_by_disease.columns = ["Disease", "Avg Encounters/Participant"]
-        avg_by_disease["Avg Encounters/Participant"] = avg_by_disease["Avg Encounters/Participant"].round(2)
+        avg_by_disease["Avg Encounters/Participant"] = avg_by_disease[
+            "Avg Encounters/Participant"
+        ].round(2)
 
         return avg_by_disease
 
@@ -297,9 +304,7 @@ class SummaryReporter:
             encounter_df = encounter_df.drop(columns=[disease_col])
 
         merged = encounter_df.merge(
-            demographics_df[["FACPATID", disease_col]],
-            on="FACPATID",
-            how="left"
+            demographics_df[["FACPATID", disease_col]], on="FACPATID", how="left"
         )
 
         # Check for encounter date column
@@ -320,13 +325,21 @@ class SummaryReporter:
         merged["ENCOUNTER_YEAR"] = merged["ENCOUNTER_DATE"].dt.year
 
         # Count encounters per participant per year
-        encounters_per_patient_year = merged.groupby(["FACPATID", disease_col, "ENCOUNTER_YEAR"]).size().reset_index()
+        encounters_per_patient_year = (
+            merged.groupby(["FACPATID", disease_col, "ENCOUNTER_YEAR"]).size().reset_index()
+        )
         encounters_per_patient_year.columns = ["FACPATID", "Disease", "Year", "Encounters"]
 
         # Average by disease and year
-        avg_by_disease_year = encounters_per_patient_year.groupby(["Disease", "Year"])["Encounters"].mean().reset_index()
+        avg_by_disease_year = (
+            encounters_per_patient_year.groupby(["Disease", "Year"])["Encounters"]
+            .mean()
+            .reset_index()
+        )
         avg_by_disease_year.columns = ["Disease", "Year", "Avg Encounters/Participant"]
-        avg_by_disease_year["Avg Encounters/Participant"] = avg_by_disease_year["Avg Encounters/Participant"].round(2)
+        avg_by_disease_year["Avg Encounters/Participant"] = avg_by_disease_year[
+            "Avg Encounters/Participant"
+        ].round(2)
 
         return avg_by_disease_year
 
@@ -380,21 +393,27 @@ class SummaryReporter:
             # Parse dates and exclude first encounter for each patient
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore", UserWarning)
-                encounter_df["ENCOUNTER_DATE"] = pd.to_datetime(encounter_df[date_col], errors="coerce")
+                encounter_df["ENCOUNTER_DATE"] = pd.to_datetime(
+                    encounter_df[date_col], errors="coerce"
+                )
 
             # Sort by date and mark first encounter for each patient
             encounter_df = encounter_df.sort_values(["FACPATID", "ENCOUNTER_DATE"])
-            encounter_df["IS_FIRST_ENCOUNTER"] = ~encounter_df.duplicated(subset=["FACPATID"], keep="first")
+            encounter_df["IS_FIRST_ENCOUNTER"] = ~encounter_df.duplicated(
+                subset=["FACPATID"], keep="first"
+            )
 
             # Exclude first encounters (initial enrollment visits)
-            encounter_df = encounter_df[encounter_df["IS_FIRST_ENCOUNTER"] == False].copy()
+            encounter_df = encounter_df[encounter_df["IS_FIRST_ENCOUNTER"].eq(False)].copy()
 
             # Extract year for grouping
             encounter_df["ENCOUNTER_YEAR"] = encounter_df["ENCOUNTER_DATE"].dt.year
             by_year = encounter_df.groupby("ENCOUNTER_YEAR").size().to_dict()
         else:
             # If no date column, we can't determine first encounter, so just warn
-            logger.warning("No encounter date column found - cannot exclude initial enrollment encounters")
+            logger.warning(
+                "No encounter date column found - cannot exclude initial enrollment encounters"
+            )
 
         total_encounters = len(encounter_df)
         enrolled_count = len(enrolled_patients)
@@ -421,16 +440,16 @@ class SummaryReporter:
                 encounter_df = encounter_df.drop(columns=[disease_col])
 
             merged = encounter_df.merge(
-                demographics_df[["FACPATID", disease_col]],
-                on="FACPATID",
-                how="left"
+                demographics_df[["FACPATID", disease_col]], on="FACPATID", how="left"
             )
 
             by_disease = merged.groupby(disease_col).size().to_dict()
 
             # By disease and year
             if "ENCOUNTER_YEAR" in merged.columns:
-                by_disease_year_df = merged.groupby([disease_col, "ENCOUNTER_YEAR"]).size().reset_index()
+                by_disease_year_df = (
+                    merged.groupby([disease_col, "ENCOUNTER_YEAR"]).size().reset_index()
+                )
                 by_disease_year_df.columns = ["Disease", "Year", "Encounters"]
 
         # By registry (check if we can distinguish within enrolled patients)
@@ -453,9 +472,7 @@ class SummaryReporter:
                 encounter_for_registry = encounter_for_registry.drop(columns=[registry_col])
 
             merged_for_registry = encounter_for_registry.merge(
-                demographics_full[["FACPATID", registry_col]],
-                on="FACPATID",
-                how="left"
+                demographics_full[["FACPATID", registry_col]], on="FACPATID", how="left"
             )
 
             # Categorize as DataHub or USNDR
@@ -464,8 +481,21 @@ class SummaryReporter:
                     lambda x: "USNDR" if (pd.notna(x) and x != 0 and x != "") else "DataHub"
                 )
             else:
-                merged_for_registry["REGISTRY_CAT"] = merged_for_registry[registry_col].astype(str).str.upper().apply(
-                    lambda x: "USNDR" if "USNDR" in x else "DataHub" if any(term in x for term in ["MOVR", "DATAHUB"]) else "Unknown"
+                merged_for_registry["REGISTRY_CAT"] = (
+                    merged_for_registry[registry_col]
+                    .astype(str)
+                    .str.upper()
+                    .apply(
+                        lambda x: (
+                            "USNDR"
+                            if "USNDR" in x
+                            else (
+                                "DataHub"
+                                if any(term in x for term in ["MOVR", "DATAHUB"])
+                                else "Unknown"
+                            )
+                        )
+                    )
                 )
 
             by_registry = merged_for_registry.groupby("REGISTRY_CAT").size().to_dict()
@@ -477,7 +507,7 @@ class SummaryReporter:
             "by_year": by_year,
             "by_disease": by_disease,
             "by_registry": by_registry,
-            "by_disease_year": by_disease_year_df
+            "by_disease_year": by_disease_year_df,
         }
 
 
@@ -490,13 +520,11 @@ def run_summary(registry: str = "datahub", metric: str = "all", disease: Optiona
         metric: Which metric to show (enrollment, recruitment, encounters, rates, visits, all)
         disease: Optional disease filter (e.g., "DMD", "SMA", "ALS")
     """
-    console.print(f"\n[bold blue]MOVR Summary Statistics[/bold blue]")
+    console.print("\n[bold blue]MOVR Summary Statistics[/bold blue]")
 
-    registry_name = {
-        "datahub": "MOVR DataHub",
-        "usndr": "USNDR",
-        "all": "All Registries"
-    }.get(registry, registry)
+    registry_name = {"datahub": "MOVR DataHub", "usndr": "USNDR", "all": "All Registries"}.get(
+        registry, registry
+    )
 
     console.print(f"[dim]Registry: {registry_name}[/dim]")
     if disease:
@@ -541,7 +569,11 @@ def run_summary(registry: str = "datahub", metric: str = "all", disease: Optiona
 
         if not recruitment.empty:
             # Pivot for better display
-            pivot = recruitment.pivot(index="Disease", columns="Year", values="Participants").fillna(0).astype(int)
+            pivot = (
+                recruitment.pivot(index="Disease", columns="Year", values="Participants")
+                .fillna(0)
+                .astype(int)
+            )
 
             table = Table(show_header=True, header_style="bold magenta")
             table.add_column("Disease", style="cyan")
@@ -550,7 +582,9 @@ def run_summary(registry: str = "datahub", metric: str = "all", disease: Optiona
                 table.add_column(str(int(year)), justify="right")
 
             for disease in pivot.index:
-                row_data = [disease] + [f"{int(pivot.loc[disease, year]):,}" for year in sorted(pivot.columns)]
+                row_data = [disease] + [
+                    f"{int(pivot.loc[disease, year]):,}" for year in sorted(pivot.columns)
+                ]
                 table.add_row(*row_data)
 
             console.print(table)
@@ -582,7 +616,11 @@ def run_summary(registry: str = "datahub", metric: str = "all", disease: Optiona
         encounters_by_disease = reporter.get_encounters_by_disease_year()
 
         if not encounters_by_disease.empty:
-            pivot = encounters_by_disease.pivot(index="Disease", columns="Year", values="Encounters").fillna(0).astype(int)
+            pivot = (
+                encounters_by_disease.pivot(index="Disease", columns="Year", values="Encounters")
+                .fillna(0)
+                .astype(int)
+            )
 
             table = Table(show_header=True, header_style="bold magenta")
             table.add_column("Disease", style="cyan")
@@ -592,7 +630,11 @@ def run_summary(registry: str = "datahub", metric: str = "all", disease: Optiona
                     table.add_column(str(int(year)), justify="right")
 
             for disease in pivot.index:
-                row_data = [disease] + [f"{int(pivot.loc[disease, year]):,}" for year in sorted(pivot.columns) if pd.notna(year)]
+                row_data = [disease] + [
+                    f"{int(pivot.loc[disease, year]):,}"
+                    for year in sorted(pivot.columns)
+                    if pd.notna(year)
+                ]
                 table.add_row(*row_data)
 
             console.print(table)
@@ -621,7 +663,9 @@ def run_summary(registry: str = "datahub", metric: str = "all", disease: Optiona
         avg_by_year = reporter.get_avg_encounters_per_participant_disease_year()
 
         if not avg_by_year.empty:
-            pivot = avg_by_year.pivot(index="Disease", columns="Year", values="Avg Encounters/Participant").fillna(0)
+            pivot = avg_by_year.pivot(
+                index="Disease", columns="Year", values="Avg Encounters/Participant"
+            ).fillna(0)
 
             table = Table(show_header=True, header_style="bold magenta")
             table.add_column("Disease", style="cyan")
@@ -631,7 +675,11 @@ def run_summary(registry: str = "datahub", metric: str = "all", disease: Optiona
                     table.add_column(str(int(year)), justify="right")
 
             for disease in pivot.index:
-                row_data = [disease] + [f"{pivot.loc[disease, year]:.2f}" for year in sorted(pivot.columns) if pd.notna(year)]
+                row_data = [disease] + [
+                    f"{pivot.loc[disease, year]:.2f}"
+                    for year in sorted(pivot.columns)
+                    if pd.notna(year)
+                ]
                 table.add_row(*row_data)
 
             console.print(table)
@@ -641,15 +689,23 @@ def run_summary(registry: str = "datahub", metric: str = "all", disease: Optiona
     # Show enrolled patient visits (subsequent visits only, excludes initial enrollment)
     if metric in ["visits", "all"]:
         console.print("\n[bold] Subsequent Visits (Enrolled Patients)[/bold]")
-        console.print("[dim]Subsequent encounter forms after initial enrollment (excludes first encounter)[/dim]\n")
+        console.print(
+            "[dim]Subsequent encounter forms after initial enrollment (excludes first encounter)[/dim]\n"
+        )
 
         enrolled_summary = reporter.get_enrolled_encounters_summary()
 
         if enrolled_summary:
             # Overall totals
-            console.print(f"[cyan]Total Enrolled Patients:[/cyan] {enrolled_summary.get('enrolled_count', 0):,}")
-            console.print(f"[cyan]Total Subsequent Visits:[/cyan] {enrolled_summary.get('total', 0):,}")
-            console.print(f"[cyan]Average Subsequent Visits per Enrolled Patient:[/cyan] {enrolled_summary.get('avg_per_patient', 0):.2f}\n")
+            console.print(
+                f"[cyan]Total Enrolled Patients:[/cyan] {enrolled_summary.get('enrolled_count', 0):,}"
+            )
+            console.print(
+                f"[cyan]Total Subsequent Visits:[/cyan] {enrolled_summary.get('total', 0):,}"
+            )
+            console.print(
+                f"[cyan]Average Subsequent Visits per Enrolled Patient:[/cyan] {enrolled_summary.get('avg_per_patient', 0):.2f}\n"
+            )
 
             # By year
             if enrolled_summary.get("by_year"):
@@ -694,7 +750,11 @@ def run_summary(registry: str = "datahub", metric: str = "all", disease: Optiona
             # By disease and year
             if not enrolled_summary.get("by_disease_year").empty:
                 df = enrolled_summary["by_disease_year"]
-                pivot = df.pivot(index="Disease", columns="Year", values="Encounters").fillna(0).astype(int)
+                pivot = (
+                    df.pivot(index="Disease", columns="Year", values="Encounters")
+                    .fillna(0)
+                    .astype(int)
+                )
 
                 table = Table(show_header=True, header_style="bold magenta")
                 table.add_column("Disease", style="cyan")
@@ -704,7 +764,11 @@ def run_summary(registry: str = "datahub", metric: str = "all", disease: Optiona
                         table.add_column(str(int(year)), justify="right")
 
                 for disease in pivot.index:
-                    row_data = [disease] + [f"{int(pivot.loc[disease, year]):,}" for year in sorted(pivot.columns) if pd.notna(year)]
+                    row_data = [disease] + [
+                        f"{int(pivot.loc[disease, year]):,}"
+                        for year in sorted(pivot.columns)
+                        if pd.notna(year)
+                    ]
                     table.add_row(*row_data)
 
                 console.print("[dim]Subsequent Visits by Disease and Year:[/dim]")

@@ -21,10 +21,7 @@ class EnrollmentValidator:
         """
         self.tables = tables
 
-    def get_enrolled_patients(
-        self,
-        required_forms: List[str] = None
-    ) -> List[str]:
+    def get_enrolled_patients(self, required_forms: List[str] = None) -> List[str]:
         """
         Get list of enrolled patients with all required forms.
 
@@ -35,11 +32,7 @@ class EnrollmentValidator:
             List of FACPATID values for enrolled patients
         """
         if required_forms is None:
-            required_forms = [
-                "demographics_maindata",
-                "diagnosis_maindata",
-                "encounter_maindata"
-            ]
+            required_forms = ["demographics_maindata", "diagnosis_maindata", "encounter_maindata"]
 
         patient_sets = []
 
@@ -63,10 +56,7 @@ class EnrollmentValidator:
 
         return list(enrolled)
 
-    def validate_enrollment(
-        self,
-        required_forms: List[str] = None
-    ) -> Dict[str, any]:
+    def validate_enrollment(self, required_forms: List[str] = None) -> Dict[str, any]:
         """
         Get detailed enrollment validation report.
 
@@ -77,19 +67,13 @@ class EnrollmentValidator:
             Dict with enrollment statistics
         """
         if required_forms is None:
-            required_forms = [
-                "demographics_maindata",
-                "diagnosis_maindata",
-                "encounter_maindata"
-            ]
+            required_forms = ["demographics_maindata", "diagnosis_maindata", "encounter_maindata"]
 
         form_patients: Dict[str, Set[str]] = {}
 
         for form_name in required_forms:
             if form_name in self.tables:
-                form_patients[form_name] = set(
-                    self.tables[form_name]["FACPATID"].unique()
-                )
+                form_patients[form_name] = set(self.tables[form_name]["FACPATID"].unique())
             else:
                 logger.warning(f"Form not found: {form_name}")
                 form_patients[form_name] = set()
@@ -111,21 +95,15 @@ class EnrollmentValidator:
             "enrolled_count": len(enrolled),
             "total_unique_patients": len(all_patients),
             "enrolled_patients": list(enrolled),
-            "form_counts": {
-                name: len(patients)
-                for name, patients in form_patients.items()
-            },
-            "missing_by_form": {
-                name: len(missing)
-                for name, missing in missing_by_form.items()
-            },
+            "form_counts": {name: len(patients) for name, patients in form_patients.items()},
+            "missing_by_form": {name: len(missing) for name, missing in missing_by_form.items()},
         }
 
         # Log summary
-        logger.info(f"Enrollment Validation Report:")
+        logger.info("Enrollment Validation Report:")
         logger.info(f"  Total unique patients: {report['total_unique_patients']}")
         logger.info(f"  Enrolled patients: {report['enrolled_count']}")
-        for form_name, count in report['form_counts'].items():
+        for form_name, count in report["form_counts"].items():
             logger.info(f"  {form_name}: {count} patients")
 
         return report

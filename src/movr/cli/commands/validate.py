@@ -7,7 +7,7 @@ from movr.cohorts import EnrollmentValidator
 console = Console()
 
 
-def run_validate(strictness='permissive'):
+def run_validate(strictness="permissive"):
     """Run data validation."""
     console.print("\n[bold blue]Validating MOVR data...[/bold blue]\n")
 
@@ -22,16 +22,16 @@ def run_validate(strictness='permissive'):
         validator = EnrollmentValidator(tables)
         report = validator.validate_enrollment()
 
-        console.print(f"\n[bold]Enrollment Summary:[/bold]")
+        console.print("\n[bold]Enrollment Summary:[/bold]")
         console.print(f"  Total patients: {report['total_unique_patients']}")
         console.print(f"  Enrolled: {report['enrolled_count']}")
 
-        console.print(f"\n[bold]Form Coverage:[/bold]")
-        for form_name, count in report['form_counts'].items():
+        console.print("\n[bold]Form Coverage:[/bold]")
+        for form_name, count in report["form_counts"].items():
             console.print(f"  {form_name}: {count} patients")
 
-        console.print(f"\n[bold]Missing Forms:[/bold]")
-        for form_name, count in report['missing_by_form'].items():
+        console.print("\n[bold]Missing Forms:[/bold]")
+        for form_name, count in report["missing_by_form"].items():
             if count > 0:
                 console.print(f"  {form_name}: [yellow]{count} patients missing[/yellow]")
 

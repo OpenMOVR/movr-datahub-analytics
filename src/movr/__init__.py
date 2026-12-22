@@ -12,6 +12,7 @@ from movr.cohorts import CohortManager
 from movr.analytics import DescriptiveAnalyzer
 from movr.config import get_config
 
+
 # Convenience functions
 def setup(excel_files=None, config_path=None):
     """
@@ -22,6 +23,7 @@ def setup(excel_files=None, config_path=None):
         config_path: Path to config file (optional)
     """
     from movr.cli.commands.setup import setup_wizard
+
     return setup_wizard(excel_files=excel_files, config_path=config_path)
 
 

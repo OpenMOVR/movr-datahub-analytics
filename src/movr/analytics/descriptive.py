@@ -23,7 +23,13 @@ class DescriptiveAnalyzer(BaseAnalyzer):
     merging against raw `demographics_maindata` in `tables`.
     """
 
-    def __init__(self, cohort: pd.DataFrame, tables: Dict[str, pd.DataFrame], cohort_manager=None, cohort_name: str = None):
+    def __init__(
+        self,
+        cohort: pd.DataFrame,
+        tables: Dict[str, pd.DataFrame],
+        cohort_manager=None,
+        cohort_name: str = None,
+    ):
         super().__init__(cohort=cohort, tables=tables)
         self.cohort_manager = cohort_manager
         self.cohort_name = cohort_name
@@ -41,7 +47,9 @@ class DescriptiveAnalyzer(BaseAnalyzer):
         data = None
         if self.cohort_manager is not None and self.cohort_name:
             try:
-                data = self.cohort_manager.get_cohort_data(self.cohort_name, include_demographics=True)
+                data = self.cohort_manager.get_cohort_data(
+                    self.cohort_name, include_demographics=True
+                )
             except Exception:
                 data = None
 
@@ -117,8 +125,8 @@ class DescriptiveAnalyzer(BaseAnalyzer):
             metadata={
                 "analyzer": "DescriptiveAnalyzer",
                 "version": "1.0",
-                    "tables_used": list(self.tables.keys()),
-                    # expose which actual columns were used for canonical names
-                    "columns_used": summary.get("columns_used", {}),
-            }
+                "tables_used": list(self.tables.keys()),
+                # expose which actual columns were used for canonical names
+                "columns_used": summary.get("columns_used", {}),
+            },
         )

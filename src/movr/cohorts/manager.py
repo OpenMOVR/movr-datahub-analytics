@@ -8,7 +8,7 @@ import pandas as pd
 import yaml
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Optional, Callable, Any, List, Union
+from typing import Dict, Optional, Callable, Any, List
 from loguru import logger
 
 from movr.cohorts.validation import EnrollmentValidator
@@ -45,7 +45,7 @@ class FieldResolver:
         if path is None:
             # Try to find field_mappings.yaml
             try:
-                config = get_config()
+                get_config()
                 # Look relative to config location
                 config_dir = Path(__file__).parent.parent.parent.parent / "config"
                 path = config_dir / "field_mappings.yaml"
@@ -53,7 +53,7 @@ class FieldResolver:
                 path = Path("config/field_mappings.yaml")
 
         if path and path.exists():
-            with open(path, 'r') as f:
+            with open(path, "r") as f:
                 data = yaml.safe_load(f)
                 if data and "fields" in data:
                     for canonical, info in data["fields"].items():
@@ -137,7 +137,7 @@ class CohortManager:
         if dob_col and "AGE" not in df.columns:
             try:
                 # Convert dob to datetime
-                df[dob_col] = pd.to_datetime(df[dob_col], errors='coerce')
+                df[dob_col] = pd.to_datetime(df[dob_col], errors="coerce")
                 today = datetime.now()
                 df["AGE"] = ((today - df[dob_col]).dt.days / 365.25).round(1)
                 logger.debug(f"Calculated AGE from {dob_col}")
@@ -183,16 +183,16 @@ class CohortManager:
 
         if value is True or value == "usndr" or value == "USNDR":
             # USNDR: usndr == True
-            return df[df[registry_col] == True]
+            return df[df[registry_col].eq(True)]
         else:
             # DataHub: usndr is not True (None, NA, missing, False, etc.)
-            return df[df[registry_col] != True]
+            return df[df[registry_col].ne(True)]
 
     def create_base_cohort(
         self,
         name: str = "base",
         require_forms: Optional[List[str]] = None,
-        validate_enrollment: bool = True
+        validate_enrollment: bool = True,
     ) -> pd.DataFrame:
         """
         Create base cohort with enrollment validation.
@@ -206,22 +206,14 @@ class CohortManager:
             DataFrame with FACPATID of enrolled participants
         """
         if require_forms is None:
-            require_forms = [
-                "demographics_maindata",
-                "diagnosis_maindata",
-                "encounter_maindata"
-            ]
+            require_forms = ["demographics_maindata", "diagnosis_maindata", "encounter_maindata"]
 
         if validate_enrollment:
-            enrolled_patients = self.validator.get_enrolled_patients(
-                required_forms=require_forms
-            )
+            enrolled_patients = self.validator.get_enrolled_patients(required_forms=require_forms)
         else:
             # Just get unique patients from demographics
             if "demographics_maindata" in self.tables:
-                enrolled_patients = list(
-                    self.tables["demographics_maindata"]["FACPATID"].unique()
-                )
+                enrolled_patients = list(self.tables["demographics_maindata"]["FACPATID"].unique())
             else:
                 raise ValueError("demographics_maindata table not found")
 
@@ -236,7 +228,7 @@ class CohortManager:
         source_cohort: str,
         name: str,
         filters: Optional[Dict[str, Any]] = None,
-        custom_filter: Optional[Callable] = None
+        custom_filter: Optional[Callable] = None,
     ) -> pd.DataFrame:
         """
         Create filtered cohort from existing cohort.
@@ -298,8 +290,7 @@ class CohortManager:
                 elif isinstance(value, tuple) and len(value) == 2:
                     # Legacy range filter: (min, max)
                     cohort = cohort[
-                        (cohort[actual_field] >= value[0]) &
-                        (cohort[actual_field] <= value[1])
+                        (cohort[actual_field] >= value[0]) & (cohort[actual_field] <= value[1])
                     ]
                 elif isinstance(value, list):
                     # Multiple values
@@ -333,11 +324,7 @@ class CohortManager:
         """List all cohort names."""
         return list(self._cohorts.keys())
 
-    def get_cohort_data(
-        self,
-        name: str,
-        include_demographics: bool = True
-    ) -> pd.DataFrame:
+    def get_cohort_data(self, name: str, include_demographics: bool = True) -> pd.DataFrame:
         """
         Get cohort with demographic data.
 
@@ -358,9 +345,7 @@ class CohortManager:
         return cohort
 
     def get_filtered_tables(
-        self,
-        name: str,
-        tables: Optional[List[str]] = None
+        self, name: str, tables: Optional[List[str]] = None
     ) -> Dict[str, pd.DataFrame]:
         """
         Get all tables filtered to a cohort's FACPATIDs.
@@ -382,7 +367,7 @@ class CohortManager:
             >>> filtered['demographics_maindata']  # Only DMD patients
             >>> filtered['encounter_maindata']     # Only DMD encounters
         """
-        cohort_ids = self.get_cohort(name)['FACPATID']
+        cohort_ids = self.get_cohort(name)["FACPATID"]
         tables_to_filter = tables or list(self.tables.keys())
 
         filtered = {}
@@ -392,14 +377,16 @@ class CohortManager:
                 continue
 
             df = self.tables[table_name]
-            if 'FACPATID' in df.columns:
-                filtered[table_name] = df[df['FACPATID'].isin(cohort_ids)].copy()
+            if "FACPATID" in df.columns:
+                filtered[table_name] = df[df["FACPATID"].isin(cohort_ids)].copy()
             else:
                 # Table doesn't have FACPATID - include as-is with warning
                 logger.debug(f"Table {table_name} has no FACPATID column, including unfiltered")
                 filtered[table_name] = df.copy()
 
-        logger.info(f"Filtered {len(filtered)} tables to cohort '{name}' ({len(cohort_ids)} patients)")
+        logger.info(
+            f"Filtered {len(filtered)} tables to cohort '{name}' ({len(cohort_ids)} patients)"
+        )
         return filtered
 
     def get_cohort_summary(self, name: str) -> dict:
@@ -451,7 +438,7 @@ class CohortManager:
 
         # Registry distribution
         if registry_col:
-            usndr_count = (merged[registry_col] == True).sum()
+            usndr_count = merged[registry_col].eq(True).sum()
             datahub_count = len(merged) - usndr_count
             summary["registry_distribution"] = {
                 "USNDR": int(usndr_count),
@@ -470,11 +457,11 @@ class CohortManager:
         """
         cohort = self.get_cohort(name)
 
-        if output_path.endswith('.csv'):
+        if output_path.endswith(".csv"):
             cohort.to_csv(output_path, index=False)
-        elif output_path.endswith('.xlsx'):
+        elif output_path.endswith(".xlsx"):
             cohort.to_excel(output_path, index=False)
-        elif output_path.endswith('.parquet'):
+        elif output_path.endswith(".parquet"):
             cohort.to_parquet(output_path, index=False)
         else:
             raise ValueError(f"Unsupported file format: {output_path}")

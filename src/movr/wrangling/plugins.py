@@ -24,10 +24,12 @@ def register_plugin(name: str):
             # Your logic here
             return df
     """
+
     def decorator(func: Callable):
         _PLUGIN_REGISTRY[name] = func
         logger.debug(f"Registered plugin: {name}")
         return func
+
     return decorator
 
 
@@ -59,11 +61,11 @@ class PluginLoader:
             return _PLUGIN_REGISTRY[plugin_path]
 
         # Try to import from path
-        parts = plugin_path.split('.')
+        parts = plugin_path.split(".")
         if len(parts) < 2:
             raise ValueError(f"Invalid plugin path: {plugin_path}")
 
-        module_path = '.'.join(parts[:-1])
+        module_path = ".".join(parts[:-1])
         function_name = parts[-1]
 
         # Try standard import first

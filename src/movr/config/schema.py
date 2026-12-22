@@ -17,7 +17,7 @@ class DataSourceConfig(BaseModel):
     sheet_mappings: Dict[str, str] = Field(default_factory=dict)
     skip_sheets: List[str] = Field(default_factory=list)
 
-    @validator('excel_path')
+    @validator("excel_path")
     def validate_path(cls, v):
         """Ensure path exists or will exist."""
         return v
@@ -27,12 +27,8 @@ class WranglingConfig(BaseModel):
     """Data wrangling configuration."""
 
     strictness: Literal["strict", "permissive", "interactive"] = "permissive"
-    date_formats: List[str] = Field(
-        default_factory=lambda: ["%Y-%m-%d", "%m/%d/%Y", "%d/%m/%Y"]
-    )
-    missing_values: List[str] = Field(
-        default_factory=lambda: ["", "NA", "N/A", "NULL", "Unknown"]
-    )
+    date_formats: List[str] = Field(default_factory=lambda: ["%Y-%m-%d", "%m/%d/%Y", "%d/%m/%Y"])
+    missing_values: List[str] = Field(default_factory=lambda: ["", "NA", "N/A", "NULL", "Unknown"])
     drop_duplicates: bool = True
     drop_missing_keys: bool = False
     flag_future_dates: bool = True
@@ -50,7 +46,7 @@ class PathConfig(BaseModel):
     metadata_dir: Path = Field(default=Path("data/metadata"))
     data_dictionary: Path = Field(default=Path("data/metadata/data_dictionary.parquet"))
 
-    @validator('*', pre=True)
+    @validator("*", pre=True)
     def convert_to_path(cls, v):
         """Convert strings to Path objects."""
         if isinstance(v, str):
@@ -93,7 +89,7 @@ class MetadataConfig(BaseModel):
     data_dictionary_available: bool = False
     field_mappings_file: Path = Field(default=Path("config/field_mappings.yaml"))
 
-    @validator('field_mappings_file', pre=True)
+    @validator("field_mappings_file", pre=True)
     def convert_to_path(cls, v):
         """Convert string to Path object."""
         if isinstance(v, str):
@@ -115,4 +111,5 @@ class MOVRConfig(BaseModel):
 
     class Config:
         """Pydantic config."""
+
         extra = "allow"  # Allow additional fields

@@ -1,6 +1,5 @@
 """Setup wizard command."""
 
-import click
 from pathlib import Path
 from rich.console import Console
 from rich.prompt import Prompt, Confirm
@@ -17,8 +16,7 @@ def setup_wizard(excel_files=None, config_path=None):
     # Get source directory
     if excel_files is None:
         source_dir = Prompt.ask(
-            "Where are your Excel files located?",
-            default="../source-movr-data"
+            "Where are your Excel files located?", default="../source-movr-data"
         )
         source_dir = Path(source_dir)
     else:
@@ -35,16 +33,13 @@ def setup_wizard(excel_files=None, config_path=None):
             return
 
     # Get output directory
-    output_dir = Prompt.ask(
-        "Where should output files be saved?",
-        default="output"
-    )
+    output_dir = Prompt.ask("Where should output files be saved?", default="output")
 
     # Get strictness mode
     strictness = Prompt.ask(
         "Choose data wrangling strictness mode",
         choices=["strict", "permissive", "interactive"],
-        default="permissive"
+        default="permissive",
     )
 
     # Discover Excel files in source directory
@@ -88,7 +83,7 @@ def setup_wizard(excel_files=None, config_path=None):
                 sheet_names = excel_obj.sheet_names
 
                 # Sheets to skip (common metadata/instruction sheets)
-                skip_patterns = ['instructions', 'readme', 'notes', 'metadata', 'changelog']
+                skip_patterns = ["instructions", "readme", "notes", "metadata", "changelog"]
 
                 # Create mappings for all sheets
                 sheet_mappings = {}
@@ -108,21 +103,23 @@ def setup_wizard(excel_files=None, config_path=None):
                     split_position = -1
 
                     # Look for full words first
-                    if ' repeat' in sheet_lower or sheet_lower.startswith('repeat'):
-                        split_position = sheet_lower.find('repeat')
+                    if " repeat" in sheet_lower or sheet_lower.startswith("repeat"):
+                        split_position = sheet_lower.find("repeat")
                         has_repeat_group = True
-                    elif ' group' in sheet_lower or sheet_lower.startswith('group'):
-                        split_position = sheet_lower.find('group')
+                    elif " group" in sheet_lower or sheet_lower.startswith("group"):
+                        split_position = sheet_lower.find("group")
                         has_repeat_group = True
                     # Check for truncated versions (these typically appear at end due to Excel 31-char limit)
-                    elif sheet_lower.endswith((' repeat g', ' repeat gr', ' repeat gro', ' repeat grou')):
-                        split_position = sheet_lower.rfind(' repeat')
+                    elif sheet_lower.endswith(
+                        (" repeat g", " repeat gr", " repeat gro", " repeat grou")
+                    ):
+                        split_position = sheet_lower.rfind(" repeat")
                         has_repeat_group = True
-                    elif sheet_lower.endswith((' rep', ' repe', ' repea', ' repeat')):
-                        split_position = sheet_lower.rfind(' rep')
+                    elif sheet_lower.endswith((" rep", " repe", " repea", " repeat")):
+                        split_position = sheet_lower.rfind(" rep")
                         has_repeat_group = True
-                    elif sheet_lower.endswith((' gro', ' grou', ' group')):
-                        split_position = sheet_lower.rfind(' gro')
+                    elif sheet_lower.endswith((" gro", " grou", " group")):
+                        split_position = sheet_lower.rfind(" gro")
                         has_repeat_group = True
 
                     if has_repeat_group and split_position != -1:
@@ -133,7 +130,9 @@ def setup_wizard(excel_files=None, config_path=None):
                         # Clean the base name and add _rg suffix
                         # "Tracheostomy Repeat Group" -> "tracheostomy_rg"
                         # "GAA Enzyme Activity Repeat" -> "gaaenzymeactivity_rg"
-                        cleaned_base = base_name_only.replace(" ", "").replace("-", "").replace("_", "")
+                        cleaned_base = (
+                            base_name_only.replace(" ", "").replace("-", "").replace("_", "")
+                        )
                         table_name = f"{clean_name.lower()}_{cleaned_base}_rg"
                     else:
                         # Regular sheet: Convert "Main Data" -> "maindata"
@@ -148,7 +147,7 @@ def setup_wizard(excel_files=None, config_path=None):
                         "name": clean_name.lower(),
                         "excel_path": excel_path_str,
                         "sheet_mappings": sheet_mappings,
-                        "skip_sheets": skipped_sheets
+                        "skip_sheets": skipped_sheets,
                     }
                     data_sources.append(data_source)
                     console.print(f"  [green]✓ Added: {excel_file.name}[/green]")
@@ -156,7 +155,9 @@ def setup_wizard(excel_files=None, config_path=None):
                     if skipped_sheets:
                         console.print(f"    [dim]Skipped: {', '.join(skipped_sheets)}[/dim]")
                 else:
-                    console.print(f"  [yellow]Skipping: {excel_file.name} (no data sheets found)[/yellow]")
+                    console.print(
+                        f"  [yellow]Skipping: {excel_file.name} (no data sheets found)[/yellow]"
+                    )
             except Exception as e:
                 console.print(f"  [yellow]Warning: Could not read {excel_file.name}: {e}[/yellow]")
 
@@ -176,14 +177,14 @@ def setup_wizard(excel_files=None, config_path=None):
         "audit": {
             "enabled": True,
             "log_dir": "data/.audit",
-        }
+        },
     }
 
     # Save configuration
     config_file = Path("config/config.yaml")
     config_file.parent.mkdir(parents=True, exist_ok=True)
 
-    with open(config_file, 'w') as f:
+    with open(config_file, "w") as f:
         yaml.dump(config, f, default_flow_style=False, sort_keys=False)
 
     console.print(f"\n[green]✓ Configuration saved to: {config_file}[/green]")
@@ -192,19 +193,19 @@ def setup_wizard(excel_files=None, config_path=None):
     # Prompt to import data dictionary if found
     if dictionary_file:
         console.print(f"\n[cyan]Found data dictionary:[/cyan] {dictionary_file.name}")
-        import_dict = Confirm.ask(
-            "Import data dictionary now?",
-            default=True
-        )
+        import_dict = Confirm.ask("Import data dictionary now?", default=True)
 
         if import_dict:
             console.print("")  # Add spacing
             # Import the dictionary
             from movr.cli.commands.dictionary import import_dictionary
+
             success = import_dictionary(str(dictionary_file))
 
             if not success:
-                console.print("\n[yellow]Dictionary import failed, but you can try again later:[/yellow]")
+                console.print(
+                    "\n[yellow]Dictionary import failed, but you can try again later:[/yellow]"
+                )
                 console.print("  [cyan]movr import-dictionary[/cyan]\n")
         else:
             console.print("\n[yellow]Skipped dictionary import[/yellow]")

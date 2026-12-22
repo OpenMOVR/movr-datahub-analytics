@@ -1,6 +1,5 @@
 """Data dictionary import and management commands."""
 
-import click
 from pathlib import Path
 from rich.console import Console
 from rich.table import Table
@@ -41,7 +40,7 @@ def import_dictionary(excel_path: str = None, output_path: str = None):
         excel_path: Path to data dictionary Excel file (auto-detects if None)
         output_path: Optional output path (defaults to config location)
     """
-    console.print(f"\n[bold blue]Importing Data Dictionary[/bold blue]\n")
+    console.print("\n[bold blue]Importing Data Dictionary[/bold blue]\n")
 
     # Auto-detect if no path provided
     if excel_path is None:
@@ -50,7 +49,9 @@ def import_dictionary(excel_path: str = None, output_path: str = None):
 
         if excel_path is None:
             console.print("[red]Could not auto-detect data dictionary file[/red]")
-            console.print("[yellow]Expected pattern: 'MDA MOVR_Data Dictionary_*.xlsx' in ../source-movr-data/[/yellow]")
+            console.print(
+                "[yellow]Expected pattern: 'MDA MOVR_Data Dictionary_*.xlsx' in ../source-movr-data/[/yellow]"
+            )
             console.print("\nPlease specify path manually:")
             console.print("  [cyan]movr import-dictionary path/to/dictionary.xlsx[/cyan]")
             return False
@@ -86,7 +87,7 @@ def import_dictionary(excel_path: str = None, output_path: str = None):
         # Typically dictionary is in first sheet or sheet named "Dictionary"/"Data Dictionary"
         sheet_name = None
         for name in excel_file.sheet_names:
-            if 'dictionary' in name.lower() or 'dict' in name.lower():
+            if "dictionary" in name.lower() or "dict" in name.lower():
                 sheet_name = name
                 break
 
@@ -100,22 +101,24 @@ def import_dictionary(excel_path: str = None, output_path: str = None):
         # Read the dictionary
         df = pd.read_excel(excel_file, sheet_name=sheet_name)
 
-        console.print(f"\n[cyan]Dictionary contains:[/cyan]")
+        console.print("\n[cyan]Dictionary contains:[/cyan]")
         console.print(f"  Rows: {len(df):,}")
         console.print(f"  Columns: {len(df.columns)}")
-        console.print(f"  Column names: {', '.join(df.columns.tolist()[:10])}{'...' if len(df.columns) > 10 else ''}")
+        console.print(
+            f"  Column names: {', '.join(df.columns.tolist()[:10])}{'...' if len(df.columns) > 10 else ''}"
+        )
 
         # Clean data for Parquet compatibility
         # Convert all object (mixed type) columns to strings to avoid Parquet schema issues
-        console.print(f"\n[cyan]Cleaning data for Parquet...[/cyan]")
+        console.print("\n[cyan]Cleaning data for Parquet...[/cyan]")
         for col in df.columns:
-            if df[col].dtype == 'object':
+            if df[col].dtype == "object":
                 # Convert to string, handling NaN values
-                df[col] = df[col].astype(str).replace('nan', pd.NA)
+                df[col] = df[col].astype(str).replace("nan", pd.NA)
 
         # Save to Parquet
-        console.print(f"\n[cyan]Saving to Parquet...[/cyan]")
-        df.to_parquet(output_path, index=False, compression='snappy')
+        console.print("\n[cyan]Saving to Parquet...[/cyan]")
+        df.to_parquet(output_path, index=False, compression="snappy")
 
         file_size_mb = output_path.stat().st_size / (1024 * 1024)
         console.print(f"[green]✓ Saved to: {output_path} ({file_size_mb:.2f} MB)[/green]")
@@ -123,19 +126,19 @@ def import_dictionary(excel_path: str = None, output_path: str = None):
         # Update config to indicate dictionary is available
         config_file = Path("config/config.yaml")
         if config_file.exists():
-            with open(config_file, 'r') as f:
+            with open(config_file, "r") as f:
                 config_data = yaml.safe_load(f)
 
             # Create metadata section if it doesn't exist
-            if 'metadata' not in config_data:
-                config_data['metadata'] = {
-                    'data_dictionary_available': False,
-                    'field_mappings_file': 'config/field_mappings.yaml'
+            if "metadata" not in config_data:
+                config_data["metadata"] = {
+                    "data_dictionary_available": False,
+                    "field_mappings_file": "config/field_mappings.yaml",
                 }
 
-            config_data['metadata']['data_dictionary_available'] = True
+            config_data["metadata"]["data_dictionary_available"] = True
 
-            with open(config_file, 'w') as f:
+            with open(config_file, "w") as f:
                 yaml.dump(config_data, f, default_flow_style=False, sort_keys=False)
 
             console.print("[green]✓ Updated config: data_dictionary_available = true[/green]")
@@ -184,7 +187,7 @@ def search_dictionary(keyword: str, diseases: str = None, form: str = None):
         console.print("Run: [cyan]movr import-dictionary <path-to-excel>[/cyan]")
         return
 
-    console.print(f"\n[bold blue]Searching Data Dictionary[/bold blue]")
+    console.print("\n[bold blue]Searching Data Dictionary[/bold blue]")
     console.print(f"Keyword: [cyan]{keyword}[/cyan]")
     if diseases:
         console.print(f"Diseases: [cyan]{diseases}[/cyan]")
@@ -196,68 +199,105 @@ def search_dictionary(keyword: str, diseases: str = None, form: str = None):
         df = pd.read_parquet(dict_path)
 
         # Search across all string columns
-        mask = df.astype(str).apply(lambda x: x.str.contains(keyword, case=False, na=False)).any(axis=1)
+        mask = (
+            df.astype(str)
+            .apply(lambda x: x.str.contains(keyword, case=False, na=False))
+            .any(axis=1)
+        )
         results = df[mask]
 
         # Filter by disease(s)
         available_diseases = []
         if diseases:
             # Check if user wants all diseases
-            if diseases.strip().lower() == 'all':
+            if diseases.strip().lower() == "all":
                 # Known disease codes to look for
-                known_diseases = ['ALS', 'DMD', 'BMD', 'SMA', 'LGMD', 'FSHD', 'POMPE', 'CMD', 'DM1', 'DM2', 'EDMD', 'OPMD']
+                known_diseases = [
+                    "ALS",
+                    "DMD",
+                    "BMD",
+                    "SMA",
+                    "LGMD",
+                    "FSHD",
+                    "POMPE",
+                    "CMD",
+                    "DM1",
+                    "DM2",
+                    "EDMD",
+                    "OPMD",
+                ]
 
                 # Columns to exclude (non-disease uppercase columns)
-                exclude_cols = ['ID', 'NA', 'UK', 'US', 'FORM', 'FILE', 'TABLE', 'CRF', 'FIELD', 'TYPE', 'CODE', 'DATE', 'NAME']
+                exclude_cols = [
+                    "ID",
+                    "NA",
+                    "UK",
+                    "US",
+                    "FORM",
+                    "FILE",
+                    "TABLE",
+                    "CRF",
+                    "FIELD",
+                    "TYPE",
+                    "CODE",
+                    "DATE",
+                    "NAME",
+                ]
 
                 # Find all disease columns
                 # Method 1: Check for known diseases (case-insensitive)
-                available_diseases = [
-                    col for col in df.columns
-                    if col.upper() in known_diseases
-                ]
+                available_diseases = [col for col in df.columns if col.upper() in known_diseases]
 
                 # Method 2: Also find other uppercase columns that might be diseases
                 # (uppercase, 2-6 chars, not in exclusion list)
                 other_diseases = [
-                    col for col in df.columns
-                    if (col.isupper() and
-                        2 <= len(col) <= 6 and
-                        col not in exclude_cols and
-                        col not in available_diseases)
+                    col
+                    for col in df.columns
+                    if (
+                        col.isupper()
+                        and 2 <= len(col) <= 6
+                        and col not in exclude_cols
+                        and col not in available_diseases
+                    )
                 ]
 
                 available_diseases.extend(other_diseases)
-                console.print(f"[dim]Filtering by all diseases: {', '.join(sorted(available_diseases))}[/dim]\n")
+                console.print(
+                    f"[dim]Filtering by all diseases: {', '.join(sorted(available_diseases))}[/dim]\n"
+                )
             else:
-                disease_list = [d.strip().upper() for d in diseases.split(',')]
+                disease_list = [d.strip().upper() for d in diseases.split(",")]
                 # Check which disease columns exist (case-insensitive)
                 available_diseases = [col for col in df.columns if col.upper() in disease_list]
 
             if available_diseases:
-                if diseases.strip().lower() != 'all':
-                    console.print(f"[dim]Filtering by diseases: {', '.join(available_diseases)}[/dim]\n")
+                if diseases.strip().lower() != "all":
+                    console.print(
+                        f"[dim]Filtering by diseases: {', '.join(available_diseases)}[/dim]\n"
+                    )
 
                 # Filter rows where at least one disease column has a non-null/non-empty value
                 disease_mask = pd.Series([False] * len(results), index=results.index)
                 for disease_col in available_diseases:
                     # Check for non-null, non-empty, not "nan" string
                     disease_mask |= (
-                        results[disease_col].notna() &
-                        (results[disease_col].astype(str).str.strip() != '') &
-                        (results[disease_col].astype(str).str.lower() != 'nan')
+                        results[disease_col].notna()
+                        & (results[disease_col].astype(str).str.strip() != "")
+                        & (results[disease_col].astype(str).str.lower() != "nan")
                     )
 
                 results = results[disease_mask]
             else:
                 console.print(f"[yellow]Warning: No disease columns found for: {diseases}[/yellow]")
-                console.print(f"[dim]Available disease columns: {', '.join([c for c in df.columns if c.isupper() and len(c) <= 6])}[/dim]\n")
+                console.print(
+                    f"[dim]Available disease columns: {', '.join([c for c in df.columns if c.isupper() and len(c) <= 6])}[/dim]\n"
+                )
 
         # Filter by form/table
         if form:
             # Try to find form column (common names)
             form_col = None
-            for col in ['File/Form', 'Form', 'TABLE', 'Table', 'CRF', 'file_form', 'form_name']:
+            for col in ["File/Form", "Form", "TABLE", "Table", "CRF", "file_form", "form_name"]:
                 if col in df.columns:
                     form_col = col
                     break
@@ -266,10 +306,14 @@ def search_dictionary(keyword: str, diseases: str = None, form: str = None):
                 results = results[results[form_col].str.contains(form, case=False, na=False)]
                 console.print(f"[dim]Filtering by form: {form}[/dim]\n")
             else:
-                console.print(f"[yellow]Warning: Could not find form column in dictionary[/yellow]\n")
+                console.print(
+                    "[yellow]Warning: Could not find form column in dictionary[/yellow]\n"
+                )
 
         if len(results) == 0:
-            console.print(f"[yellow]No results found for '{keyword}' with specified filters[/yellow]")
+            console.print(
+                f"[yellow]No results found for '{keyword}' with specified filters[/yellow]"
+            )
             return
 
         console.print(f"[green]Found {len(results)} matches[/green]\n")
@@ -281,7 +325,7 @@ def search_dictionary(keyword: str, diseases: str = None, form: str = None):
         display_cols = []
 
         # Always try to show these columns first (but only if they exist)
-        priority_cols = ['File/Form', 'Field Name', 'Description', 'Display Label']
+        priority_cols = ["File/Form", "Field Name", "Description", "Display Label"]
         for col in priority_cols:
             if col in df.columns:
                 display_cols.append(col)
@@ -304,7 +348,9 @@ def search_dictionary(keyword: str, diseases: str = None, form: str = None):
 
         # Add rows
         for _, row in results.head(20).iterrows():
-            table.add_row(*[str(row[col])[:100] if col in row.index else "" for col in display_cols])
+            table.add_row(
+                *[str(row[col])[:100] if col in row.index else "" for col in display_cols]
+            )
 
         console.print(table)
 
@@ -326,14 +372,14 @@ def list_fields(table: str = None):
         console.print("Run: [cyan]movr import-dictionary <path-to-excel>[/cyan]")
         return
 
-    console.print(f"\n[bold blue]Data Dictionary Fields[/bold blue]\n")
+    console.print("\n[bold blue]Data Dictionary Fields[/bold blue]\n")
 
     try:
         df = pd.read_parquet(dict_path)
 
         # Try to identify table column (common names)
         table_col = None
-        for col in ['Table', 'TABLE', 'Form', 'FORM', 'CRF', 'table_name', 'form_name']:
+        for col in ["Table", "TABLE", "Form", "FORM", "CRF", "table_name", "form_name"]:
             if col in df.columns:
                 table_col = col
                 break
@@ -379,7 +425,7 @@ def show_field(field_name: str):
 
         # Find field (search across columns that might contain field name)
         field_col = None
-        for col in ['Field', 'FIELD', 'Variable', 'VARIABLE', 'field_name', 'variable_name']:
+        for col in ["Field", "FIELD", "Variable", "VARIABLE", "field_name", "variable_name"]:
             if col in df.columns:
                 field_col = col
                 break

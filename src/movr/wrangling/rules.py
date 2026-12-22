@@ -30,11 +30,11 @@ class RuleInterpreter:
 
     def _load_rules(self):
         """Load rules from YAML file."""
-        with open(self.rules_file, 'r') as f:
+        with open(self.rules_file, "r") as f:
             config = yaml.safe_load(f)
 
-        if config and 'rules' in config:
-            self.rules = config['rules']
+        if config and "rules" in config:
+            self.rules = config["rules"]
             logger.info(f"Loaded {len(self.rules)} wrangling rules")
         else:
             logger.warning(f"No rules found in {self.rules_file}")
@@ -46,7 +46,7 @@ class RuleInterpreter:
     def get_rule_by_name(self, name: str) -> Dict[str, Any]:
         """Get a specific rule by name."""
         for rule in self.rules:
-            if rule.get('name') == name:
+            if rule.get("name") == name:
                 return rule
 
         raise ValueError(f"Rule not found: {name}")

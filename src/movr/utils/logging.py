@@ -20,7 +20,7 @@ def setup_logging(level="INFO", log_file=None):
         sys.stderr,
         format="<green>{time:HH:mm:ss}</green> | <level>{level: <8}</level> | <level>{message}</level>",
         level=level,
-        colorize=True
+        colorize=True,
     )
 
     # Add file handler if specified
@@ -29,5 +29,5 @@ def setup_logging(level="INFO", log_file=None):
             log_file,
             format="{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name}:{function}:{line} | {message}",
             level=level,
-            rotation="10 MB"
+            rotation="10 MB",
         )

@@ -1,10 +1,7 @@
 """Convert Excel to Parquet command."""
 
-import click
 from pathlib import Path
 from rich.console import Console
-from rich.progress import Progress
-from loguru import logger
 
 from movr.data import ExcelConverter
 from movr.config import get_config
@@ -31,8 +28,12 @@ def run_convert(source_dir=None, config_path=None, force=False, clean=False):
         if output_dir.exists():
             existing_files = list(output_dir.glob("*.parquet"))
             if existing_files:
-                console.print(f"[yellow]Found {len(existing_files)} existing Parquet files[/yellow]")
-                console.print("[dim]Tip: Use 'movr convert --clean' to remove old files first[/dim]\n")
+                console.print(
+                    f"[yellow]Found {len(existing_files)} existing Parquet files[/yellow]"
+                )
+                console.print(
+                    "[dim]Tip: Use 'movr convert --clean' to remove old files first[/dim]\n"
+                )
 
     if source_dir:
         # Convert files from directory
@@ -50,15 +51,11 @@ def run_convert(source_dir=None, config_path=None, force=False, clean=False):
 
             # Infer sheet mappings from file name
             base_name = excel_file.stem
-            sheet_mappings = {
-                "MainData": f"{base_name.lower()}_maindata"
-            }
+            sheet_mappings = {"MainData": f"{base_name.lower()}_maindata"}
 
             try:
                 results = converter.convert_file(
-                    excel_path=excel_file,
-                    sheet_mappings=sheet_mappings,
-                    skip_sheets=[]
+                    excel_path=excel_file, sheet_mappings=sheet_mappings, skip_sheets=[]
                 )
                 console.print(f"[green]✓ Converted {len(results)} sheets[/green]\n")
             except Exception as e:

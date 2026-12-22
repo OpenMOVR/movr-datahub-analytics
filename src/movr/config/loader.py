@@ -77,7 +77,7 @@ class ConfigLoader:
 
         # Load from file if exists
         if self.config_path and self.config_path.exists():
-            with open(self.config_path, 'r') as f:
+            with open(self.config_path, "r") as f:
                 file_config = yaml.safe_load(f)
                 if file_config:
                     config_dict.update(file_config)

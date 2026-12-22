@@ -7,7 +7,6 @@ Provides abstract base class for all analyzers.
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Any, Dict
-from pathlib import Path
 import pandas as pd
 from loguru import logger
 
@@ -87,9 +86,7 @@ class BaseAnalyzer(ABC):
         """Merge cohort with demographics table."""
         if "demographics_maindata" in self.tables:
             return self.cohort.merge(
-                self.tables["demographics_maindata"],
-                on="FACPATID",
-                how="left"
+                self.tables["demographics_maindata"], on="FACPATID", how="left"
             )
         else:
             logger.warning("demographics_maindata table not found")

@@ -70,3 +70,8 @@ config/*_local.*
 *.tmp
 *.temp
 .tmp/
+
+# Local assistant instructions stay on the developer machine, never in this public repo
+CLAUDE.md
+CLAUDE.local.md
+.claude/

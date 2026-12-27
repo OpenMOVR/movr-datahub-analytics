@@ -226,7 +226,11 @@ class Release:
         v = self.visits(group)[
             VISIT_KEY + ["MDA_Person_ID", "Disease", "Visit_Date", "Visit_Source"]
         ]
-        validate = "one_to_one" if name == "encounter_maindata" else "one_to_many"
+        validate = (
+            "one_to_one"
+            if name in ("encounter_maindata", "encounter_maindata.csv")
+            else "one_to_many"
+        )
         return v.merge(df, on=VISIT_KEY, how="inner", validate=validate)
 
     def add_person(self, table: Union[str, pd.DataFrame], group: str = "everyone") -> pd.DataFrame:

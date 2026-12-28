@@ -290,6 +290,9 @@ class Release:
         before you analyze.
         """
         rows = []
+        if not self.manifest:
+            detail = "missing, so files and counts were not checked"
+            rows.append(("file", "export manifest", False, detail))
         for f in self.manifest.get("files_included", []):
             path = self.package_dir / f["filename"]
             ok = path.exists() and _md5(path) == f.get("md5_hash")

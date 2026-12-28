@@ -45,6 +45,15 @@ def test_check_catches_a_changed_file(tmp_path):
     assert not report["passed"].all()
 
 
+def test_check_fails_without_a_manifest(tmp_path):
+    pkg = make_demo_release(tmp_path)
+    r = open_release(pkg)
+    next(pkg.glob("*export_manifest*.json")).unlink()
+    (r.csv_dir / "encounter_medication.csv").unlink()
+    report = open_release(pkg).check()
+    assert not report["passed"].all()
+
+
 def test_participants_one_row_each(rel):
     p = rel.participants()
     assert p["MDA_Person_ID"].is_unique
